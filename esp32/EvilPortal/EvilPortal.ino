@@ -112,15 +112,24 @@ void startAP() {
   server.begin();
 }
 
-bool checkForCommand(char *command) {
+bool checkForCommand(const char *command) {
+  static char buffer[128];
+  static size_t index = 0;
   bool received = false;
-  if (Serial.available() > 0) {
-      String flipperMessage = Serial.readString();
-      const char *serialMessage = flipperMessage.c_str();
-      int compare = strncmp(serialMessage, command, strlen(command));
-      if (compare == 0) {
+
+  while (Serial.available() > 0) {
+    char c = Serial.read();
+    if (c == '\n' || c == '\r') {
+      buffer[index] = '\0';
+      if (index > 0 && strncmp(buffer, command, strlen(command)) == 0) {
         received = true;
       }
+      index = 0;
+    } else {
+      if (index < sizeof(buffer) - 1) {
+        buffer[index++] = c;
+      }
+    }
   }
   return received;
 }
