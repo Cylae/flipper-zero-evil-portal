@@ -66,9 +66,7 @@ void evil_portal_scene_console_output_on_enter(void *context) {
     }
 
     if (0 == strncmp(SET_HTML_CMD, app->selected_tx_string, sizeof(SET_HTML_CMD) - 1)) {
-      app->command_queue[0] = SET_AP_CMD;
-      app->has_command_queue = true;
-      app->command_index = 0;
+      app->queued_command = SET_AP_CMD;
       if (app->show_stopscan_tip) {
         static const char msg[] =
             "Starting portal\nIf no response press\nBACK to return\n";

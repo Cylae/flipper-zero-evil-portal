@@ -29,8 +29,7 @@ Evil_PortalApp *evil_portal_app_alloc() {
   app->sent_html = false;
   app->sent_ap = false;
   app->sent_reset = false;
-  app->has_command_queue = false;  
-  app->command_index = 0;
+  app->queued_command = NULL;
   app->portal_logs = furi_string_alloc();
 
   app->index_html = NULL;

@@ -26,9 +26,7 @@ struct Evil_PortalApp {
   SceneManager *scene_manager;
 
   FuriString* portal_logs;
-  const char *command_queue[1];
-  int command_index;
-  bool has_command_queue;
+  const char *queued_command;
 
   FuriString *text_box_store;
   size_t text_box_store_strlen;
