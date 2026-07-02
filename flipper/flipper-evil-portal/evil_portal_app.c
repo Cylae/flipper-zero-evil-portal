@@ -76,7 +76,7 @@ Evil_PortalApp *evil_portal_app_alloc() {
 void evil_portal_app_free(Evil_PortalApp *app) {  
 
   // save latest logs
-  if (furi_string_utf8_length(app->portal_logs) > 0) {
+  if (furi_string_size(app->portal_logs) > 0) {
     write_logs(app->portal_logs);
     furi_string_free(app->portal_logs);
   }
