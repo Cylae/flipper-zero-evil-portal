@@ -6,34 +6,40 @@ static Storage *evil_portal_open_storage() {
 
 static void evil_portal_close_storage() { furi_record_close(RECORD_STORAGE); }
 
-void evil_portal_read_index_html(void *context) {
-
-  Evil_PortalApp *app = context;
-  Storage *storage = evil_portal_open_storage();
+static bool read_file_to_buffer(Storage* storage, const char* path, uint8_t** buffer) {
   FileInfo fi;
-
-  if (storage_common_stat(storage, EVIL_PORTAL_INDEX_SAVE_PATH, &fi) ==
-      FSE_OK) {
-    File *index_html = storage_file_alloc(storage);
-    if (storage_file_open(index_html, EVIL_PORTAL_INDEX_SAVE_PATH, FSAM_READ,
-                          FSOM_OPEN_EXISTING)) {
-      app->index_html = malloc((size_t)fi.size);
-      uint8_t *buf_ptr = app->index_html;
+  if (storage_common_stat(storage, path, &fi) == FSE_OK) {
+    File *file = storage_file_alloc(storage);
+    if (storage_file_open(file, path, FSAM_READ, FSOM_OPEN_EXISTING)) {
+      *buffer = malloc((size_t)fi.size + 1);
+      uint8_t *buf_ptr = *buffer;
       size_t read = 0;
       while (read < fi.size) {
         size_t to_read = fi.size - read;
         if (to_read > UINT16_MAX)
           to_read = UINT16_MAX;
         uint16_t now_read =
-            storage_file_read(index_html, buf_ptr, (uint16_t)to_read);
+            storage_file_read(file, buf_ptr, (uint16_t)to_read);
+        if (now_read == 0) break;
         read += now_read;
         buf_ptr += now_read;
       }
-      free(buf_ptr);
+      *buf_ptr = '\0';
+      storage_file_close(file);
+      storage_file_free(file);
+      return true;
     }
-    storage_file_close(index_html);
-    storage_file_free(index_html);
-  } else {
+    storage_file_close(file);
+    storage_file_free(file);
+  }
+  return false;
+}
+
+void evil_portal_read_index_html(void *context) {
+  Evil_PortalApp *app = context;
+  Storage *storage = evil_portal_open_storage();
+
+  if (!read_file_to_buffer(storage, EVIL_PORTAL_INDEX_SAVE_PATH, &app->index_html)) {
     char *html_error =
         "<b>Evil portal</b><br>Unable to read the html file.<br>"
         "Is the SD Card set up correctly? <br>See instructions @ "
@@ -48,32 +54,12 @@ void evil_portal_read_index_html(void *context) {
 void evil_portal_read_ap_name(void *context) {
   Evil_PortalApp *app = context;
   Storage *storage = evil_portal_open_storage();
-  FileInfo fi;
 
-  if (storage_common_stat(storage, EVIL_PORTAL_AP_SAVE_PATH, &fi) == FSE_OK) {
-    File *ap_name = storage_file_alloc(storage);
-    if (storage_file_open(ap_name, EVIL_PORTAL_AP_SAVE_PATH, FSAM_READ,
-                          FSOM_OPEN_EXISTING)) {
-      app->ap_name = malloc((size_t)fi.size);
-      uint8_t *buf_ptr = app->ap_name;
-      size_t read = 0;
-      while (read < fi.size) {
-        size_t to_read = fi.size - read;
-        if (to_read > UINT16_MAX)
-          to_read = UINT16_MAX;
-        uint16_t now_read =
-            storage_file_read(ap_name, buf_ptr, (uint16_t)to_read);
-        read += now_read;
-        buf_ptr += now_read;
-      }
-      free(buf_ptr);
-    }
-    storage_file_close(ap_name);
-    storage_file_free(ap_name);
-  } else {
+  if (!read_file_to_buffer(storage, EVIL_PORTAL_AP_SAVE_PATH, &app->ap_name)) {
     char *app_default = "Evil Portal";
     app->ap_name = (uint8_t *)strdup(app_default);
   }
+
   evil_portal_close_storage();
 }
 
