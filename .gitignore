@@ -1,2 +1,4 @@
-*/.vscode
-.DS_Store
+# Ignore test binaries
+flipper/flipper-evil-portal/tests/test_uart
+# Ignore test binaries
+flipper/flipper-evil-portal/tests/test_uart
