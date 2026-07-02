@@ -89,9 +89,11 @@ void evil_portal_app_free(Evil_PortalApp *app) {
 
   if (app->index_html != NULL) {
     free(app->index_html);
+    app->index_html = NULL;
   }
   if (app->ap_name != NULL) {
     free(app->ap_name);
+    app->ap_name = NULL;
   }
 
   // Views

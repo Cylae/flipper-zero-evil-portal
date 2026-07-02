@@ -134,20 +134,20 @@ void getInitInput() {
       if (Serial.available() > 0) {
         String flipperMessage = Serial.readString();
         const char *serialMessage = flipperMessage.c_str();
-        if (strncmp(serialMessage, SET_HTML_CMD, strlen(SET_HTML_CMD)) == 0) {
-          serialMessage += strlen(SET_HTML_CMD);
+        if (strncmp(serialMessage, SET_HTML_CMD, sizeof(SET_HTML_CMD) - 1) == 0) {
+          serialMessage += sizeof(SET_HTML_CMD) - 1;
           strncpy(index_html, serialMessage, sizeof(index_html) - 1);
           index_html[sizeof(index_html) - 1] = '\0';
           has_html = true;
           Serial.println("html set");
-        } else if (strncmp(serialMessage, SET_AP_CMD, strlen(SET_AP_CMD)) ==
+        } else if (strncmp(serialMessage, SET_AP_CMD, sizeof(SET_AP_CMD) - 1) ==
                    0) {
-          serialMessage += strlen(SET_AP_CMD);
+          serialMessage += sizeof(SET_AP_CMD) - 1;
           strncpy(apName, serialMessage, sizeof(apName) - 1);
           apName[sizeof(apName) - 1] = '\0';
           has_ap = true;
           Serial.println("ap set");
-        } else if (strncmp(serialMessage, RESET_CMD, strlen(RESET_CMD)) == 0) {
+        } else if (strncmp(serialMessage, RESET_CMD, sizeof(RESET_CMD) - 1) == 0) {
           resetFunction();
         }
       }
