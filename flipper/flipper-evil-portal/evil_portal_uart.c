@@ -82,7 +82,7 @@ static int32_t uart_worker(void *context) {
             furi_string_cat(uart->app->portal_logs, (char *)uart->rx_buf);
           }
 
-          if (furi_string_utf8_length(uart->app->portal_logs) > 4000) {
+          if (furi_string_size(uart->app->portal_logs) > 4000) {
             write_logs(uart->app->portal_logs);
             furi_string_reset(uart->app->portal_logs);
           }
@@ -92,7 +92,7 @@ static int32_t uart_worker(void *context) {
             furi_string_cat(uart->app->portal_logs, (char *)uart->rx_buf);
           }
 
-          if (furi_string_utf8_length(uart->app->portal_logs) > 4000) {
+          if (furi_string_size(uart->app->portal_logs) > 4000) {
             write_logs(uart->app->portal_logs);
             furi_string_reset(uart->app->portal_logs);
           }
