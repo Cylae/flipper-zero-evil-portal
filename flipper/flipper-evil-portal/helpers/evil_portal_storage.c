@@ -77,24 +77,24 @@ void evil_portal_read_ap_name(void *context) {
   evil_portal_close_storage();
 }
 
-char *sequential_file_resolve_path(Storage *storage, const char *dir,
-                                   const char *prefix, const char *extension) {
-  if (storage == NULL || dir == NULL || prefix == NULL || extension == NULL) {
-    return NULL;
+bool sequential_file_resolve_path(Storage *storage, const char *dir,
+                                   const char *prefix, const char *extension,
+                                   char *file_path_out, size_t file_path_size) {
+  if (storage == NULL || dir == NULL || prefix == NULL || extension == NULL || file_path_out == NULL) {
+    return false;
   }
 
-  char file_path[256];
   int file_index = 0;
 
   do {
-    if (snprintf(file_path, sizeof(file_path), "%s/%s_%d.%s", dir, prefix,
-                 file_index, extension) < 0) {
-      return NULL;
+    if ((size_t)snprintf(file_path_out, file_path_size, "%s/%s_%d.%s", dir, prefix,
+                 file_index, extension) >= file_path_size) {
+      return false;
     }
     file_index++;
-  } while (storage_file_exists(storage, file_path));
+  } while (storage_file_exists(storage, file_path_out));
 
-  return strdup(file_path);
+  return true;
 }
 
 void write_logs(FuriString *portal_logs) {
@@ -104,15 +104,18 @@ void write_logs(FuriString *portal_logs) {
     storage_simply_mkdir(storage, EVIL_PORTAL_LOG_SAVE_PATH);
   }
 
-  char *seq_file_path = sequential_file_resolve_path(
-      storage, EVIL_PORTAL_LOG_SAVE_PATH, "log", "txt");
+  char seq_file_path[256];
+  if (sequential_file_resolve_path(
+          storage, EVIL_PORTAL_LOG_SAVE_PATH, "log", "txt",
+          seq_file_path, sizeof(seq_file_path))) {
+    File *file = storage_file_alloc(storage);
 
-  File *file = storage_file_alloc(storage);
-
-  if (storage_file_open(file, seq_file_path, FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
-    storage_file_write(file, furi_string_get_cstr(portal_logs), furi_string_utf8_length(portal_logs));
+    if (storage_file_open(file, seq_file_path, FSAM_WRITE, FSOM_CREATE_ALWAYS)) {
+      storage_file_write(file, furi_string_get_cstr(portal_logs), furi_string_utf8_length(portal_logs));
+    }
+    storage_file_close(file);
+    storage_file_free(file);
   }
-  storage_file_close(file);
-  storage_file_free(file);
+
   evil_portal_close_storage();
 }
