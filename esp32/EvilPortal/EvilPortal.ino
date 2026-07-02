@@ -2,6 +2,7 @@
 #include <AsyncTCP.h>
 #include <DNSServer.h>
 #include <WiFi.h>
+#include <esp_wifi.h>
 
 #define MAX_HTML_SIZE 20000
 
@@ -100,6 +101,14 @@ void startAP() {
   Serial.println(apName);
 
   WiFi.mode(WIFI_AP);
+
+  uint8_t mac[6];
+  for (int i = 0; i < 6; i++) {
+    mac[i] = random(256);
+  }
+  mac[0] = (mac[0] & 0xFE) | 0x02;
+  esp_wifi_set_mac(WIFI_IF_AP, mac);
+
   WiFi.softAP(apName);
 
   Serial.print("ap ip address: ");
