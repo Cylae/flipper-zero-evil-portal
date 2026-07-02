@@ -56,5 +56,4 @@ struct Evil_PortalApp {
 typedef enum {
   Evil_PortalAppViewVarItemList,
   Evil_PortalAppViewConsoleOutput,
-  Evil_PortalAppViewStartPortal,
 } Evil_PortalAppView;
