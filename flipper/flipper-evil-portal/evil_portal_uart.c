@@ -48,6 +48,8 @@ static int32_t uart_worker(void *context) {
                                               RX_BUF_SIZE, 0);
 
       if (len > 0) {
+        uart->rx_buf[len] = '\0';
+
         if (uart->handle_rx_data_cb) {
           uart->handle_rx_data_cb(uart->rx_buf, len, uart->app);
 
@@ -77,25 +79,15 @@ static int32_t uart_worker(void *context) {
               uart->app->command_queue[0] = "";
             }
           }
+        }
 
-          if (uart->app->sent_reset == false) {
-            furi_string_cat(uart->app->portal_logs, (char *)uart->rx_buf);
-          }
+        if (uart->app->sent_reset == false) {
+          furi_string_cat(uart->app->portal_logs, (char *)uart->rx_buf);
+        }
 
-          if (furi_string_utf8_length(uart->app->portal_logs) > 4000) {
-            write_logs(uart->app->portal_logs);
-            furi_string_reset(uart->app->portal_logs);
-          }
-        } else {          
-          uart->rx_buf[len] = '\0';
-          if (uart->app->sent_reset == false) {
-            furi_string_cat(uart->app->portal_logs, (char *)uart->rx_buf);
-          }
-
-          if (furi_string_utf8_length(uart->app->portal_logs) > 4000) {
-            write_logs(uart->app->portal_logs);
-            furi_string_reset(uart->app->portal_logs);
-          }
+        if (furi_string_utf8_length(uart->app->portal_logs) > 4000) {
+          write_logs(uart->app->portal_logs);
+          furi_string_reset(uart->app->portal_logs);
         }
       } 
     }
