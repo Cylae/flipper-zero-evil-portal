@@ -112,13 +112,11 @@ void startAP() {
   server.begin();
 }
 
-bool checkForCommand(char *command) {
+bool checkForCommand(const char *command) {
   bool received = false;
   if (Serial.available() > 0) {
       String flipperMessage = Serial.readString();
-      const char *serialMessage = flipperMessage.c_str();
-      int compare = strncmp(serialMessage, command, strlen(command));
-      if (compare == 0) {
+      if (flipperMessage.startsWith(command)) {
         received = true;
       }
   }
