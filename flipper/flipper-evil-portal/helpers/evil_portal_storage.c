@@ -17,7 +17,7 @@ void evil_portal_read_index_html(void *context) {
     File *index_html = storage_file_alloc(storage);
     if (storage_file_open(index_html, EVIL_PORTAL_INDEX_SAVE_PATH, FSAM_READ,
                           FSOM_OPEN_EXISTING)) {
-      app->index_html = malloc((size_t)fi.size);
+      app->index_html = malloc((size_t)fi.size + 1);
       uint8_t *buf_ptr = app->index_html;
       size_t read = 0;
       while (read < fi.size) {
@@ -29,12 +29,12 @@ void evil_portal_read_index_html(void *context) {
         read += now_read;
         buf_ptr += now_read;
       }
-      free(buf_ptr);
+      app->index_html[fi.size] = '\0';
     }
     storage_file_close(index_html);
     storage_file_free(index_html);
   } else {
-    char *html_error =
+    static const char html_error[] =
         "<b>Evil portal</b><br>Unable to read the html file.<br>"
         "Is the SD Card set up correctly? <br>See instructions @ "
         "github.com/bigbrodude6119/flipper-zero-evil-portal<br>"
@@ -54,7 +54,7 @@ void evil_portal_read_ap_name(void *context) {
     File *ap_name = storage_file_alloc(storage);
     if (storage_file_open(ap_name, EVIL_PORTAL_AP_SAVE_PATH, FSAM_READ,
                           FSOM_OPEN_EXISTING)) {
-      app->ap_name = malloc((size_t)fi.size);
+      app->ap_name = malloc((size_t)fi.size + 1);
       uint8_t *buf_ptr = app->ap_name;
       size_t read = 0;
       while (read < fi.size) {
@@ -66,12 +66,12 @@ void evil_portal_read_ap_name(void *context) {
         read += now_read;
         buf_ptr += now_read;
       }
-      free(buf_ptr);
+      app->ap_name[fi.size] = '\0';
     }
     storage_file_close(ap_name);
     storage_file_free(ap_name);
   } else {
-    char *app_default = "Evil Portal";
+    static const char app_default[] = "Evil Portal";
     app->ap_name = (uint8_t *)strdup(app_default);
   }
   evil_portal_close_storage();

@@ -68,8 +68,9 @@ static int32_t uart_worker(void *context) {
 
                 uart->app->sent_ap = true;
 
-                free(out_data);
+                furi_string_free(out_data);
                 free(uart->app->ap_name);
+                uart->app->ap_name = NULL;
               }
 
               uart->app->command_index = 0;

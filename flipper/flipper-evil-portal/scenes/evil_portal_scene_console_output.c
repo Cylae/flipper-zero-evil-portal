@@ -112,8 +112,9 @@ void evil_portal_scene_console_output_on_enter(void *context) {
 
       app->sent_html = true;
 
-      free(data);
+      furi_string_free(data);
       free(app->index_html);
+      app->index_html = NULL;
 
       evil_portal_read_ap_name(context);
     } else if (0 == strncmp(RESET_CMD, app->selected_tx_string, sizeof(RESET_CMD) - 1)) {
