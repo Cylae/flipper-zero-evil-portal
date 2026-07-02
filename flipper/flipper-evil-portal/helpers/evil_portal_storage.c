@@ -86,13 +86,48 @@ char *sequential_file_resolve_path(Storage *storage, const char *dir,
   char file_path[256];
   int file_index = 0;
 
-  do {
+  if (snprintf(file_path, sizeof(file_path), "%s/%s_%d.%s", dir, prefix,
+               file_index, extension) < 0) {
+    return NULL;
+  }
+
+  if (!storage_file_exists(storage, file_path)) {
+    return strdup(file_path);
+  }
+
+  int lower_bound = 0;
+  int upper_bound = 1;
+
+  while (true) {
     if (snprintf(file_path, sizeof(file_path), "%s/%s_%d.%s", dir, prefix,
-                 file_index, extension) < 0) {
+                 upper_bound, extension) < 0) {
       return NULL;
     }
-    file_index++;
-  } while (storage_file_exists(storage, file_path));
+    if (!storage_file_exists(storage, file_path)) {
+      break;
+    }
+    lower_bound = upper_bound;
+    upper_bound *= 2;
+  }
+
+  while (lower_bound + 1 < upper_bound) {
+    int mid = lower_bound + (upper_bound - lower_bound) / 2;
+    if (snprintf(file_path, sizeof(file_path), "%s/%s_%d.%s", dir, prefix, mid,
+                 extension) < 0) {
+      return NULL;
+    }
+    if (storage_file_exists(storage, file_path)) {
+      lower_bound = mid;
+    } else {
+      upper_bound = mid;
+    }
+  }
+
+  file_index = upper_bound;
+  if (snprintf(file_path, sizeof(file_path), "%s/%s_%d.%s", dir, prefix,
+               file_index, extension) < 0) {
+    return NULL;
+  }
 
   return strdup(file_path);
 }
