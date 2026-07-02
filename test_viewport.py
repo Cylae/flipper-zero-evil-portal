@@ -3,6 +3,8 @@ import re
 
 PORTALS_DIR = 'portals'
 
+VIEWPORT_REGEX = re.compile(r'<meta[^>]*name\s*=\s*["\']viewport["\']', re.IGNORECASE)
+
 for root, dirs, files in os.walk(PORTALS_DIR):
     for filename in files:
         if filename.endswith('.html'):
@@ -10,5 +12,5 @@ for root, dirs, files in os.walk(PORTALS_DIR):
             with open(filepath, 'r', encoding='utf-8') as f:
                 content = f.read()
 
-            if not re.search(r'<meta[^>]*name\s*=\s*["\']viewport["\']', content, re.IGNORECASE):
+            if not VIEWPORT_REGEX.search(content):
                 print(f"Missing viewport meta in {filepath}")
